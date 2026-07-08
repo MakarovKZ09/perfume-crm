@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: ./frontend
+    container_name: crm_frontend
+    restart: always
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - crm_network
+
+  backend:
+    build: ./backend
+    container_name: crm_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - DATABASE_URL=postgresql://crm_admin:crm_password123@postgres_db:5432/perfume_crm_db
+    depends_on:
+      - postgres_db
+    networks:
+      - crm_network
+
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: crm_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: crm_admin
+      POSTGRES_PASSWORD: crm_password123
+      POSTGRES_DB: perfume_crm_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - crm_network
+
+volumes:
+  pgdata:
+
+networks:
+  crm_network:
+    driver: bridge
